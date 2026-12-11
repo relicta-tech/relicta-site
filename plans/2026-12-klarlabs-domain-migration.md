@@ -2,7 +2,8 @@
 
 - **Tracking issue:** relicta-tech/relicta#427 ("Migrate canonical Relicta endpoints to Klarlabs")
 - **Decision (owner, 2026-12-09):** let `relicta.tech` expire on **2026-12-14** and move under Klarlabs.
-- **Plan written:** 2026-12-11 (three days before expiry). Status: **draft for review.** No DNS, provider, or production changes have been made.
+- **Plan written:** 2026-12-11 (three days before expiry). **Approved by the owner 2026-12-11** with decisions D1–D3 and D5–D8 as recommended (§8). D4 (renewal) and D9 (expiry time) stay with the owner.
+- **Done 2026-12-11:** private vulnerability reporting enabled on `relicta-tech/relicta` (API now returns `{"enabled":true}`). Site and CLI repo changes are open as PRs. No DNS or Cloudflare changes made yet: `wrangler` isn't authenticated here, so Phase A is the owner's dashboard work (§5.1).
 - **Scope of this document:** the inventory, the target URLs, the manual cutover order, the smoke checks, rollback, and what can't be undone after expiry. The code changes are listed here but not made. They go in follow-up PRs once this plan is approved.
 
 ## 1. Recommendation
@@ -107,6 +108,20 @@ No `@klarlabs.de` mailbox was verified for Relicta. `klarlabs.de` has an MX reco
 ## 5. Cutover sequence (all steps manual, by the owner)
 
 Times are in Europe/Berlin. **Before step 1:** check with the registrar the exact moment `relicta.tech` expires, the time zone, and whether there's an auto-renew or redemption grace period. Every step that depends on the old domain must be finished by then.
+
+### 5.1 Dashboard steps for Phase A (owner, in the browser)
+
+`klarlabs.de` is **not** a Cloudflare zone, so there are no Cloudflare DNS records to create for it. The CNAMEs go in at Hetzner (DNS console for `klarlabs.de`). In Cloudflare you only attach the custom domains to the Pages projects.
+
+1. Cloudflare dashboard → **Workers & Pages** → project **`relicta-site`** → **Custom domains** tab → **Set up a custom domain** → enter `relicta.klarlabs.de` → Continue. Cloudflare notices the zone isn't on Cloudflare and shows **"Begin CNAME setup"**. Note the target it shows (expected: `relicta-site.pages.dev`) and confirm.
+2. Hetzner DNS console → zone `klarlabs.de` → **Add record**: Type `CNAME`, Name `relicta`, Value `relicta-site.pages.dev.` (with the target Cloudflare showed, if different), TTL `300`.
+3. Cloudflare → **Workers & Pages** → project **`relicta-docs`** → **Custom domains** → **Set up a custom domain** → `relicta-docs.klarlabs.de` → **Begin CNAME setup** (expected target `relicta-docs.pages.dev`).
+4. Hetzner → zone `klarlabs.de` → **Add record**: Type `CNAME`, Name `relicta-docs`, Value `relicta-docs.pages.dev.`, TTL `300`.
+5. Back in each project's **Custom domains** tab, wait until the status turns from *Verifying* / *Initializing* to **Active** (the certificate is issued then; usually minutes, sometimes up to a few hours). Then run S1–S2 (§6).
+6. Phase C (after the site PR is merged and deployed): Cloudflare → zone **`relicta.tech`** → **Rules** → **Redirect Rules** → **Create rule** → *Single Redirect*:
+   - Rule name `relicta.tech → relicta.klarlabs.de`; *Custom filter expression*: Field `Hostname`, Operator `equals`, Value `relicta.tech`; Then: Type **Dynamic**, Expression `concat("https://relicta.klarlabs.de", http.request.uri.path)`, Status code **301**, tick **Preserve query string** → Deploy.
+   - Second rule `docs.relicta.tech → relicta-docs.klarlabs.de`: Hostname equals `docs.relicta.tech`; Expression `concat("https://relicta-docs.klarlabs.de", http.request.uri.path)`; **301**; **Preserve query string** → Deploy.
+   - Leave the existing `relicta.tech` / `docs.relicta.tech` custom domains attached to the Pages projects (needed for rollback R1).
 
 ### Phase A: new hosts alongside the old ones (Dec 11–12, no impact on users)
 
