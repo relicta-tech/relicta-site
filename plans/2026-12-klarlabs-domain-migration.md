@@ -3,7 +3,12 @@
 - **Tracking issue:** relicta-tech/relicta#427 ("Migrate canonical Relicta endpoints to Klarlabs")
 - **Decision (owner, 2026-12-09):** let `relicta.tech` expire on **2026-12-14** and move under Klarlabs.
 - **Plan written:** 2026-12-11 (three days before expiry). **Approved by the owner 2026-12-11** with decisions D1–D3 and D5–D8 as recommended (§8). D4 (renewal) and D9 (expiry time) stay with the owner.
-- **Done 2026-12-11:** private vulnerability reporting enabled on `relicta-tech/relicta` (API now returns `{"enabled":true}`). Site and CLI repo changes are open as PRs. No DNS or Cloudflare changes made yet: `wrangler` isn't authenticated here, so Phase A is the owner's dashboard work (§5.1).
+- **Status 2026-12-11: phases A–C are done.**
+  - **A (done):** the owner attached `relicta.klarlabs.de` (`relicta-site`) and `relicta-docs.klarlabs.de` (`relicta-docs`) as Pages custom domains. The Hetzner CNAMEs already existed with the right targets. Both hosts serve HTTPS.
+  - **B (done):** relicta-tech/relicta-site#26 merged as `01ae928` and is live. Canonical URLs point to the new hosts, and missing pages return 404.
+  - **C (done):** the owner deployed the two 301 Redirect Rules on the `relicta.tech` zone and checked that both keep the path and the query string.
+  - **D (in progress):** private vulnerability reporting enabled on `relicta-tech/relicta` (API returns `{"enabled":true}`). relicta-tech/relicta#428 (SECURITY.md, MCP `WebsiteURL`, doc references) is open. It's blocked by the security scans, which also fail on `main`. relicta-tech/relicta#429 fixes their root cause (dependency upgrades). After those merge, the owner cuts the CLI release (D5).
+  - **E (pending):** expiry on 2026-12-14.
 - **Scope of this document:** the inventory, the target URLs, the manual cutover order, the smoke checks, rollback, and what can't be undone after expiry. The code changes are listed here but not made. They go in follow-up PRs once this plan is approved.
 
 ## 1. Recommendation
@@ -32,7 +37,7 @@ Why a one-level host and not `docs.relicta.klarlabs.de`: either works on Pages w
 These were read-only checks: `dig`, `curl`, `gh api`, `gh search code`, and the local source.
 
 - `relicta.tech` and `docs.relicta.tech` are on Cloudflare nameservers (`byron`/`linda.ns.cloudflare.com`) and proxied (A records 104.21.16.103 and 172.67.167.61). Both return 200.
-- `www.relicta.tech` doesn't exist. There's nothing to redirect for it.
+- `www.relicta.tech` doesn't resolve: it has no DNS record, and the owner confirmed this on 2026-12-11. No redirect rule is needed and nothing has to be done for it. It never served anything, so no links to it can exist.
 - `relicta.klarlabs.de` and `relicta-docs.klarlabs.de` don't exist in DNS.
 - **`klarlabs.de` DNS is at Hetzner** (`ns1.your-server.de`, `ns.second-ns.com`, `ns3.second-ns.de`), not Cloudflare. The new hostnames are therefore CNAMEs created at Hetzner. The Pages custom-domain flow for external DNS covers this.
 - `klarlabs.de` has no CAA record, so any CA can issue a certificate and nothing blocks the Pages certificate.
@@ -123,19 +128,19 @@ Times are in Europe/Berlin. **Before step 1:** check with the registrar the exac
    - Second rule `docs.relicta.tech → relicta-docs.klarlabs.de`: Hostname equals `docs.relicta.tech`; Expression `concat("https://relicta-docs.klarlabs.de", http.request.uri.path)`; **301**; **Preserve query string** → Deploy.
    - Leave the existing `relicta.tech` / `docs.relicta.tech` custom domains attached to the Pages projects (needed for rollback R1).
 
-### Phase A: new hosts alongside the old ones (Dec 11–12, no impact on users)
+### Phase A: new hosts alongside the old ones (Dec 11–12, no impact on users). **DONE 2026-12-11**
 
 1. In Cloudflare → Workers & Pages → `relicta-site` → Custom domains → add `relicta.klarlabs.de`. Pages shows the CNAME target, which should be `relicta-site.pages.dev`.
 2. At Hetzner DNS for `klarlabs.de`, create `relicta CNAME relicta-site.pages.dev.` with TTL 300.
 3. Repeat for docs: add `relicta-docs.klarlabs.de` on the `relicta-docs` project, and create `relicta-docs CNAME relicta-docs.pages.dev.` at Hetzner.
 4. Wait until both custom domains show **Active** in Pages, with the certificate issued. Then run smoke checks S1–S2. Both hosts are serving the current build at this point, with canonical URLs still pointing to the old domains. That's harmless.
 
-### Phase B: site content PR (Dec 12)
+### Phase B: site content PR (Dec 12). **DONE 2026-12-11, #26 → `01ae928`**
 
 5. Open a relicta-site PR with the changes in §3.1: canonical tag, `site:` values, links, the share URL, the README, and the contact link per D2. CI (`build.yml` and `verify-build`) must pass.
 6. Merge. `deploy.yml` deploys both projects. Run smoke checks S3–S4 on the new hosts. The old hosts serve the same build with canonical URLs on the new hosts.
 
-### Phase C: redirects from the old domain (Dec 12–13, while you still control it)
+### Phase C: redirects from the old domain (Dec 12–13, while you still control it). **DONE 2026-12-11, both 301s verified**
 
 7. In the Cloudflare `relicta.tech` zone → Rules → Redirect Rules, create two Single Redirects:
    - `http.host eq "relicta.tech"` → dynamic `concat("https://relicta.klarlabs.de", http.request.uri.path)`, preserve query string, **301**
