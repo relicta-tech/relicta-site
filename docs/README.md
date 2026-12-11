@@ -1,6 +1,6 @@
 # Relicta Docs (Starlight)
 
-Starlight-powered docs for Relicta, hosted separately from the marketing site. Deploy this `docs/` project to `docs.relicta.tech` (or a dedicated Pages project).
+Starlight-powered docs for Relicta, hosted separately from the marketing site. Deploy this `docs/` project to `relicta-docs.klarlabs.de` (or a dedicated Pages project).
 
 ## Scripts
 ```bash

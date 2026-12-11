@@ -1,0 +1,22 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+
+// Cloudflare Pages serves 404.html with a 404 status for any unknown path.
+// Without this page it falls back to the home page with a 200, which hides
+// broken links from visitors, crawlers and smoke checks alike.
+const title = "Page not found — Relicta";
+const description = "The page you are looking for does not exist.";
+---
+<SiteLayout {title} {description} noindex>
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">404</p>
+      <h1>Page not found</h1>
+      <p class="lede">This page does not exist or has moved. Relicta's site now lives at relicta.klarlabs.de and its documentation at relicta-docs.klarlabs.de.</p>
+      <div class="hero-actions">
+        <a class="btn solid" href="/">Go to the home page</a>
+        <a class="btn ghost" href="https://relicta-docs.klarlabs.de/">Read the docs</a>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

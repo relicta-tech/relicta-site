@@ -114,6 +114,24 @@ if (htmlFiles.length === 0) {
   notes.push(`${htmlFiles.length} page(s) built, all >= ${MIN_BYTES} bytes`)
 }
 
+// --- no links to the retired domain -----------------------------------------
+//
+// relicta.tech expires on 2026-12-14 (relicta-tech/relicta#427). Once it lapses
+// anyone can register it, so a link to it is a link to whoever owns it next.
+const RETIRED_DOMAIN = /\brelicta\.tech\b/
+const retiredHits = htmlFiles
+  .filter((f) => RETIRED_DOMAIN.test(readFileSync(f, 'utf8')))
+  .map((f) => relative(distDir, f))
+
+if (retiredHits.length > 0) {
+  failures.push(
+    `retired domain relicta.tech referenced in ${retiredHits.length} page(s): ` +
+      retiredHits.slice(0, 5).join(', '),
+  )
+} else {
+  notes.push('no page references the retired relicta.tech domain')
+}
+
 for (const n of notes) console.log(`  ok    ${n}`)
 for (const f of failures) console.error(`  FAIL  ${f}`)
 

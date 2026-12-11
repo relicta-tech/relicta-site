@@ -4,12 +4,20 @@ import "../styles/global.css";
 interface Props {
   title?: string;
   description?: string;
+  /** Pages that must not be indexed (e.g. 404) get no canonical URL. */
+  noindex?: boolean;
 }
 
 const {
   title = "Relicta — AI-powered release management",
-  description = "Relicta automates semantic versioning, release notes, approvals, and publishing with a friendly CLI and GitHub Action."
+  description = "Relicta automates semantic versioning, release notes, approvals, and publishing with a friendly CLI and GitHub Action.",
+  noindex = false
 } = Astro.props as Props;
+
+// Canonical URLs come from `site` in astro.config.mjs, so the page names one
+// host no matter which hostname (custom domain, *.pages.dev, a redirect
+// source) it was reached through.
+const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
 
 const revealScript = `(() => {
   const observer = new IntersectionObserver((entries) => {
@@ -68,6 +76,18 @@ const toggleScript = `(() => {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <>
+        <link rel="canonical" href={canonicalURL} />
+        <meta property="og:url" content={canonicalURL} />
+      </>
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Relicta" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

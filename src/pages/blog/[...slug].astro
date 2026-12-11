@@ -111,7 +111,7 @@ const toc = headings.filter((h) => h.depth > 1 && h.depth < 4);
                     </nav>
                     <div class="sidebar-divider"></div>
                     <div class="sidebar-share">
-                        <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.data.title)}&url=https://relicta.tech/blog/${post.id}`} target="_blank" rel="noopener" class="share-link">
+                        <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.data.title)}&url=${encodeURIComponent(new URL(`/blog/${post.id}/`, Astro.site).href)}`} target="_blank" rel="noopener" class="share-link">
                             Share on X
                         </a>
                     </div>
