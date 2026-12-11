@@ -116,7 +116,7 @@ if (htmlFiles.length === 0) {
 
 // --- no links to the retired domain -----------------------------------------
 //
-// relicta.tech expires on 2026-12-14 (relicta-tech/relicta#427). Once it lapses
+// relicta.tech expires on 2026-12-15 (relicta-tech/relicta#427). Once it lapses
 // anyone can register it, so a link to it is a link to whoever owns it next.
 const RETIRED_DOMAIN = /\brelicta\.tech\b/
 const retiredHits = htmlFiles
