@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
 export default defineConfig({
-  site: 'https://docs.relicta.tech',
+  site: 'https://relicta-docs.klarlabs.de',
   output: 'static',
   integrations: [
     starlight({

@@ -32,5 +32,5 @@ Tokens live in `src/styles/tokens.css` (colors, gradients, radii, shadows, spaci
 ## Docs (Starlight, separate project)
 - Lives in `docs/` (standalone Astro/Starlight project)
 - Build: `cd docs && npm install && npm run build` (outputs to `docs/dist`)
-- Deploy docs separately (e.g., Cloudflare Pages project at `docs.relicta.tech`)
-- Nav links from the marketing site point to `https://docs.relicta.tech`
+- Deploy docs separately (e.g., Cloudflare Pages project at `relicta-docs.klarlabs.de`)
+- Nav links from the marketing site point to `https://relicta-docs.klarlabs.de`
