@@ -37,7 +37,7 @@ Relicta is the governance layer for software change. As AI agents and CI systems
 
 ```bash
 brew install relicta-tech/tap/relicta
-relicta init                        # write relicta.config.yaml
+relicta init                        # write .relicta.yaml
 ```
 
 ### Option A: One-Command Release
@@ -49,13 +49,13 @@ relicta release --yes               # auto-approve for CI/CD
 ### Option B: Step-by-Step
 ```bash
 relicta plan                        # analyze commits, propose version
-relicta bump                        # apply version, create tag
-relicta notes --ai                  # generate AI-powered release notes
+relicta bump                        # calculate and set the next version
+relicta notes --audience developers # generate release notes for developers
 relicta approve                     # review and lock the release
-relicta publish                     # tag + run plugins
+relicta publish                     # create tag when configured, run plugins
 ```
 
-See [Workflow](/workflow) for detailed command options.
+To enable AI-assisted notes, configure the AI provider in `.relicta.yaml` (see [Configuration](/configuration)). See [Workflow](/workflow) for detailed command options.
 
 ## Next steps
 - Install: see [Install the CLI](/install)

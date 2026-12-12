@@ -22,14 +22,26 @@ brew upgrade relicta
 ```
 
 ## Direct download (macOS Apple Silicon example)
+Download the archive for [v4.3.0](https://github.com/relicta-tech/relicta/releases/tag/v4.3.0):
+
 ```bash
-curl -L https://github.com/relicta-tech/\
-relicta/releases/latest/download/relicta_\
-Darwin_aarch64.tar.gz | tar xz
-sudo mv relicta_Darwin_aarch64/relicta /usr/local/bin/
+curl -fL -O https://github.com/relicta-tech/relicta/releases/download/v4.3.0/relicta_darwin_arm64.tar.gz
 ```
 
-Replace platform/arch as needed (`Darwin_x86_64`, `Linux_x86_64`, `Linux_aarch64`, `Windows_x86_64`).
+Verify its SHA-256 checksum (for this exact release and asset):
+
+```bash
+echo "7833b5f25cfc2457d98267c6b8e4452c74bcad3db1423035c49a2dbf428e93ac  relicta_darwin_arm64.tar.gz" | shasum -a 256 -c
+```
+
+Only if verification succeeds, extract and install:
+
+```bash
+tar -xzf relicta_darwin_arm64.tar.gz
+sudo install -m 0755 relicta /usr/local/bin/relicta
+```
+
+For another platform or version, select the matching asset and checksum from its release. Do not reuse the macOS arm64 checksum for a different archive.
 
 ## Go install
 ```bash

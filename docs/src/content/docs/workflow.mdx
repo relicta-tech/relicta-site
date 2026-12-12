@@ -32,37 +32,44 @@ For more control, run each step individually:
 ## 1) Plan
 ```bash
 relicta plan
-relicta plan -a  # Include detailed analysis
+relicta plan --analyze  # Analyze commit classifications and stop
 ```
 - Analyzes commits since the last tag.
 - Calculates the required semantic bump.
 - Shows a preview of the release plan.
-- Flags: `-f/--from`, `-t/--to`, `-a/--analyze`, `--json`, `--dry-run`.
+- Flags: `-f/--from`, `-t/--to`, `--analyze`, `--json`, `--dry-run`.
 
-## 2) Generate notes (optional AI)
+## 2) Bump
 ```bash
-relicta notes -a   # Enable AI-powered notes
-relicta notes --ai # Same as above
+relicta bump
+```
+- Calculates and sets the next version; tag creation happens during publish when configured.
+
+## 3) Generate notes (optional AI)
+```bash
+relicta notes
+relicta notes -a developers  # Target the developer audience
 ```
 - Drafts release notes and changelog entries.
-- Uses your configured AI provider and tone.
-- Flags: `-a/--ai`, `-s/--save`, `--tone`, `--audience`, `--json`, `--dry-run`.
+- To use AI, enable and configure the provider in `.relicta.yaml` (see [Configuration](/configuration)).
+- Supported audience values: `developers`, `users`, `public`, `stakeholders`.
+- Flags: `-a/--audience`, `-t/--tone`, `-o/--output`, `-l/--language`, `--emoji`, `--json`, `--dry-run`.
 
-## 3) Approve
+## 4) Approve
 ```bash
 relicta approve
 relicta approve -y  # Auto-approve without prompting
 ```
 - Locks the plan and captures approval context.
 - Keeps an audit trail before publishing.
-- Flags: `-y/--yes`, `-e/--edit`, `-i/--interactive`, `--by <name>`, `--note <text>`.
+- Flags: `-y/--yes`, `-e/--edit`, `-i/--interactive`, `-E/--editor`.
 
-## 4) Publish
+## 5) Publish
 ```bash
 relicta publish
 relicta publish -P  # Skip pushing to remote
 ```
-- Creates the tag and runs plugins (GitHub release, npm, Slack, etc.).
+- Creates the tag when configured and runs plugins (GitHub release, npm, Slack, etc.).
 - Uses your config for tag prefix, push behavior, and targets.
 - Flags: `-A/--skip-approval`, `-T/--skip-tag`, `-P/--skip-push`, `-G/--skip-plugins`.
 
@@ -75,8 +82,8 @@ Every command supports `--json` for structured output. Pair with `jq` to feed da
 ## Common patterns
 - **Standard release**: `relicta release` for interactive, `relicta release -y` for CI/CD.
 - **Local preview**: `relicta release --dry-run` to validate the entire workflow.
-- **Approval flow**: Have a second reviewer run `relicta approve --by "<name>" --note "<context>"` before publish.
-- **Force version**: `relicta release -F v2.0.0` to set a specific version.
+- **Approval flow**: Have a second reviewer run `relicta approve` before publish.
+- **Force version**: `relicta release --force v2.0.0` to set a specific version.
 - **Hotfix**: Run `relicta plan -f <last-release> -t HEAD --json` to verify the bump and publish from a hotfix branch; ensure branch is in `allowed_branches`.
 - **Skip push**: `relicta publish -P` when CI handles git operations.
 

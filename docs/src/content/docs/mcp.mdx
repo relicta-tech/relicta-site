@@ -137,18 +137,16 @@ Executes the release by creating tags and running plugins.
 
 ## Advanced Features
 
-### Multi-Repository Support
+### Repository selection
 
-Manage releases across multiple repositories:
+With v4.3.0, start the server from the repository you want to manage:
 
 ```bash
-relicta mcp serve --multi-repo
+cd /path/to/your/project
+relicta mcp serve --transport stdio
 ```
 
-Additional tools:
-- `relicta.repos.list` - List all repositories
-- `relicta.repos.add` - Add a repository
-- `relicta.repos.switch` - Switch primary repository
+For another repository, use a separate server invocation with that repository as its working directory.
 
 ### Plugin Integration
 
