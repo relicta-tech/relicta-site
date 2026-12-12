@@ -114,7 +114,7 @@ const description = "Relicta governs change in an AI-driven world. From release 
       <div class="pipeline-step">
         <div class="pipeline-icon">2</div>
         <h4>Bump</h4>
-        <p>Apply semantic version. Create git tag.</p>
+        <p>Calculate and set the next semantic version.</p>
       </div>
       <div class="pipeline-connector"></div>
       <div class="pipeline-step">
@@ -132,7 +132,7 @@ const description = "Relicta governs change in an AI-driven world. From release 
       <div class="pipeline-step step-accent">
         <div class="pipeline-icon">5</div>
         <h4>Publish</h4>
-        <p>Tag, changelog, plugins, Sigstore attestation. Done.</p>
+        <p>Create the git tag when configured, update the changelog, run plugins, and attest.</p>
       </div>
     </div>
     <div class="terminal pipeline-terminal">
@@ -142,7 +142,7 @@ const description = "Relicta governs change in an AI-driven world. From release 
         Risk: <span class="t-warn">0.58</span> (medium) &middot; Blast radius: 3/7 packages
         Suggesting: <span class="t-accent">v2.0.0</span> (major)
 
-<span class="t-step">bump</span>    Version set to v2.0.0
+<span class="t-step">bump</span>    Next version calculated: v2.0.0
 
 <span class="t-step">notes</span>   Release notes generated via Claude
         4 audience variants: engineering, product, executive, external
@@ -151,7 +151,8 @@ const description = "Relicta governs change in an AI-driven world. From release 
         Auto-approved: actor trust score 0.94
         Audit: SHA-256 hash chain entry recorded
 
-<span class="t-step">publish</span> <span class="t-accent">&check;</span> GitHub release created
+<span class="t-step">publish</span> <span class="t-accent">&check;</span> Git tag created
+        <span class="t-accent">&check;</span> GitHub release created
         <span class="t-accent">&check;</span> npm package published
         <span class="t-accent">&check;</span> Slack #releases notified
         <span class="t-accent">&check;</span> in-toto attestation signed via Sigstore
